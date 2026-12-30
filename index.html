@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tushundim: 7-sinf adabiyot atamalari va testlar</title>
+<meta name="description" content="7-sinf adabiyot atamalari oddiy o‘zbek tilida, misol va test bilan.">
+<style>
+:root{--bg:#eef3f8;--card:#fff;--ink:#14213d;--accent:#1d4ed8;--ok:#bbf7d0;--no:#fecaca;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f172a;--card:#1e293b;--ink:#e8eefc;--accent:#93b4ff;--ok:#14532d;--no:#7f1d1d}}
+body{margin:0 auto;max-width:640px;padding:20px;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,serif}
+h1{font-size:2rem;color:var(--accent);margin:.2em 0}
+details{background:var(--card);border-left:4px solid var(--accent);padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:bold}
+button{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--accent);border-radius:6px}
+button.ok{background:var(--ok)}button.no{background:var(--no)}
+</style>
+</head>
+<body>
+<h1>Tushundim</h1>
+<p>Adabiyot atamasini bosing, sodda izohini o‘qing, keyin testni yeching.</p>
+<div id="t"></div>
+<h2>Test</h2>
+<div id="q"></div>
+<p id="s" aria-live="polite"></p>
+<script>
+const terms=[
+["O‘xshatish","Bir narsani boshqasiga o‘xshatib tasvirlash.","Yuzi oydek yorug‘."],
+["Epitet","Narsaning belgisini ta’sirli qilib ko‘rsatadigan sifatlash.","Oltin kuz."],
+["Mubolag‘a","Narsa yoki voqeani juda kuchaytirib tasvirlash.","Ko‘z yoshim daryo bo‘ldi."],
+["Jonlantirish","Jonsiz narsaga odamga xos harakat berish.","Shamol qo‘shiq aytdi."],
+["Ruboiy","To‘rt misrali, chuqur fikr aytiladigan she’r turi.","Bobur ruboiylar yozgan."],
+["Doston","Voqealar keng hikoya qilinadigan yirik asar.","“Alpomish”."]];
+const quiz=[
+["“Yuzi oydek yorug‘” gapida qaysi san’at bor?",["O‘xshatish","Jonlantirish","Doston"],0],
+["“Daraxtlar pichirlashdi” nima?",["Mubolag‘a","Jonlantirish","Epitet"],1],
+["Ruboiy necha misradan iborat?",["Ikki","Olti","To‘rt"],2],
+["“Alpomish” qaysi turga kiradi?",["Doston","Ruboiy","Epitet"],0],
+["“Bir qadamda tog‘dan oshdi” nima?",["Epitet","Mubolag‘a","Ruboiy"],1]];
+const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+for(const [n,d,m] of terms){const x=el("details","",document.getElementById("t"));el("summary",n,x);el("p",d,x);el("p","Misol: "+m,x)}
+let score=0,done=0;
+quiz.forEach(([text,opts,right],i)=>{
+  const box=el("div","",document.getElementById("q"));el("p",(i+1)+". "+text,box);
+  const btns=opts.map((o,j)=>{const b=el("button",o,box);b.onclick=()=>{
+    if(box.dataset.done)return;box.dataset.done=1;done++;
+    btns[right].className="ok";btns[right].textContent+=" (to‘g‘ri)";
+    if(j===right)score++;else b.className="no";
+    document.getElementById("s").textContent=`Natija: ${score} / ${done}`};return b});
+});
+</script>
+</body>
+</html>
