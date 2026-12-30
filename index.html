@@ -16,6 +16,25 @@ button{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;font:i
 button.ok{background:var(--ok)}button.no{background:var(--no)}
 #r{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px}
 #r[hidden]{display:none}#r div{font-size:5rem}#r button{text-align:center;max-width:280px}
+body{font-family:system-ui,sans-serif;min-height:100vh;box-sizing:border-box}
+body>h1{text-align:center;color:#fff;background:linear-gradient(135deg,#4f46e5,#0891b2);padding:22px;border-radius:24px;box-shadow:0 6px 0 #312e81}
+button{border:2px solid var(--accent);border-radius:16px;box-shadow:0 4px 0 var(--accent);margin:10px 0;cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:none}
+details{border-radius:12px}
+#q>div{margin:22px 0}
+#bar{position:sticky;top:6px;height:14px;background:var(--card);border:1px solid var(--accent);border-radius:9px;overflow:hidden}
+#fill{height:100%;width:0;background:#22c55e;transition:width .4s}
+.c{position:fixed;top:-20px;z-index:9;font-size:24px;animation:fall 3s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.c{display:none}}
+:root{--glass:rgba(255,255,255,.45)}
+@media(prefers-color-scheme:dark){:root{--glass:rgba(255,255,255,.1)}}
+body{background:linear-gradient(135deg,#a5b4fc,#f9a8d4,#67e8f9) fixed}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(135deg,#312e81,#701a4b,#155e75) fixed}}
+body>h1{background:var(--glass);color:var(--ink);box-shadow:none}
+body>h1,button:not(.ok):not(.no),details{background:var(--glass);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 24px rgba(31,38,135,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#r{background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+#quote{text-align:center;font-size:.85rem;font-style:italic}
 </style>
 </head>
 <body>
@@ -25,11 +44,14 @@ button.ok{background:var(--ok)}button.no{background:var(--no)}
 <h2>Testni tanlang</h2>
 <button id="m1">📚 Uyga vazifa testi</button>
 <button id="m2">✏️ Atamalar testi</button>
+<p style="text-align:center;margin-top:48px"><b>Shirin Suleymanova</b><br>O‘quvchi</p>
 </div>
 <div id="main" hidden>
+<p id="quote">Inson xato qilish orqali o‘rganadi.</p>
 <button onclick="location.reload()">← Menyu</button>
 <div id="terms"><p>Atamani bosing va sodda izohini o‘qing.</p><div id="t"></div></div>
 <h2>Test</h2>
+<div id="bar"><div id="fill"></div></div>
 <div id="q"></div>
 <p id="s" aria-live="polite"></p>
 </div>
@@ -79,6 +101,7 @@ function finish(){
   document.getElementById("rt").textContent=title;
   document.getElementById("rs").textContent=`${score} / ${n} to‘g‘ri`;
   document.getElementById("r").hidden=false;
+  if(kind==="win")for(let i=0;i<40;i++){const c=el("span",["🎉","⭐","🎊"][i%3],document.body);c.className="c";c.style.left=Math.random()*95+"vw";c.style.animationDelay=Math.random()+"s"}
   if(kind==="mid")synth(kind);else new Audio(kind+".mp3").play().catch(()=>synth(kind));
 }
 function sound(good){try{
@@ -92,6 +115,7 @@ function sound(good){try{
 function start(set,isOld){
 quiz=set;
 document.getElementById("menu").hidden=true;
+document.querySelector("body>h1").hidden=true;
 document.getElementById("main").hidden=false;
 document.getElementById("terms").hidden=!isOld;
 quiz.forEach((item,i)=>{
@@ -100,7 +124,7 @@ quiz.forEach((item,i)=>{
   const btns=opts.map((o,j)=>{const b=el("button",o,box);b.onclick=()=>{
     if(box.dataset.done)return;box.dataset.done=1;done++;
     btns[right].className="ok";btns[right].textContent+=" (to‘g‘ri)";
-    sound(j===right);if(j===right)score++;else b.className="no";
+    sound(j===right);document.getElementById("fill").style.width=done/quiz.length*100+"%";if(j===right)score++;else b.className="no";
     const end=done<quiz.length?"":score===done?" Barakalla!":score>=3?" Yaxshi natija!":" Yana bir urinib ko‘ring!";
     document.getElementById("s").textContent=`Natija: ${score} / ${done}.${end}`;
     if(done===quiz.length)setTimeout(finish,900)};return b});
