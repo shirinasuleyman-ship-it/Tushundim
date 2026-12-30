@@ -14,15 +14,26 @@ details{background:var(--card);border-left:4px solid var(--accent);padding:10px 
 summary{cursor:pointer;font-weight:bold}
 button{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--accent);border-radius:6px}
 button.ok{background:var(--ok)}button.no{background:var(--no)}
+#r{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px}
+#r[hidden]{display:none}#r div{font-size:5rem}#r button{text-align:center;max-width:280px}
 </style>
 </head>
 <body>
 <h1>Tushundim</h1>
-<p>Adabiyot atamasini bosing, sodda izohini o‘qing, keyin testni yeching.</p>
-<div id="t"></div>
+<div id="menu">
+<p><b>O‘tgan safargi uyga vazifa:</b> Adabiyot fani kitobidan mavzularni takrorlab kelish</p>
+<h2>Testni tanlang</h2>
+<button id="m1">📚 Uyga vazifa testi</button>
+<button id="m2">✏️ Atamalar testi</button>
+</div>
+<div id="main" hidden>
+<button onclick="location.reload()">← Menyu</button>
+<div id="terms"><p>Atamani bosing va sodda izohini o‘qing.</p><div id="t"></div></div>
 <h2>Test</h2>
 <div id="q"></div>
 <p id="s" aria-live="polite"></p>
+</div>
+<div id="r" hidden><div id="re"></div><h1 id="rt"></h1><p id="rs"></p><button onclick="location.reload()">Qayta boshlash</button></div>
 <script>
 const terms=[
 ["O‘xshatish","Bir narsani boshqasiga o‘xshatib tasvirlash.","Yuzi oydek yorug‘."],
@@ -31,7 +42,7 @@ const terms=[
 ["Jonlantirish","Jonsiz narsaga odamga xos harakat berish.","Shamol qo‘shiq aytdi."],
 ["Ruboiy","To‘rt misrali, chuqur fikr aytiladigan she’r turi.","Bobur ruboiylar yozgan."],
 ["Doston","Voqealar keng hikoya qilinadigan yirik asar.","“Alpomish”."]];
-const quiz=[
+const oldQuiz=[
 ["“Yuzi oydek yorug‘” gapida qaysi san’at bor?",["O‘xshatish","Jonlantirish","Doston"],0],
 ["“Daraxtlar pichirlashdi” nima?",["Mubolag‘a","Jonlantirish","Epitet"],1],
 ["Ruboiy necha misradan iborat?",["Ikki","Olti","To‘rt"],2],
@@ -39,7 +50,37 @@ const quiz=[
 ["“Bir qadamda tog‘dan oshdi” nima?",["Epitet","Mubolag‘a","Ruboiy"],1]];
 const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
 for(const [n,d,m] of terms){const x=el("details","",document.getElementById("t"));el("summary",n,x);el("p",d,x);el("p","Misol: "+m,x)}
-let score=0,done=0,ac;
+const homework=[
+["“Jar yoqasidagi chaqmoq” qissasidan","Hikoyadagi Salim chorvaning o‘g‘li Halim o‘z ota-onasiga qanday munosabatda edi?",["Muloyim","Qo‘pol","Namunali","To‘g‘ri javob mavjud emas"],1],
+["“Charos” hikoyasi asosida","Bog‘dagi uzumlar qolgan bog‘lardagidan nimasi bilan ajralib turardi?",["Barglari ko‘proq edi","Xunukroq edi","Barglari kam edi","Meva bermas edi"],2],
+["“Ota” hikoyasidan","Kim yoki nima cholga “meni esingdan chiqarma!” degandek qiladi?",["Cholning xotini, kampir","Dengizdagi bolalar","O‘ng oyog‘i","Nevaralari"],2],
+["Hamza Hakimzoda Niyoziy hayotidan","Hamza Hakimzoda Niyoziyning taxallusi",["Niyoziy","Hamza","Nihoniy","Hakimzoda"],2],
+["Badiiy san’atlardan","“Dalalardan so‘ylaymi senga?” satri qaysi badiiy san’at turiga mansub?",["Ritorik so‘roq","Tashbeh","Nido","Mubolag‘a"],0]];
+let quiz=[],score=0,done=0,ac;
+function tone(f,t,d,type,v,end){const o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(end)o.frequency.linearRampToValueAtTime(end,t+d);
+  g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}
+function synth(kind){const t=ac.currentTime;
+  if(kind==="win"){
+    const b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),a=b.getChannelData(0);
+    for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.min(1,i/8000)*(1-i/a.length);
+    const n=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();
+    n.buffer=b;fl.type="bandpass";fl.frequency.value=1200;g.gain.value=.5;
+    n.connect(fl);fl.connect(g);g.connect(ac.destination);n.start();
+    for(let i=0;i<14;i++)tone(400+Math.random()*400,t+Math.random()*2,.5,"sawtooth",.04,900+Math.random()*400);
+  }else if(kind==="mid")[523,659,784].forEach((f,i)=>tone(f,t+i*.18,.3,"triangle",.2));
+  else [311,294,277,233].forEach((f,i)=>tone(f,t+i*.45,i<3?.4:1.2,"sawtooth",.12,i<3?0:200));
+}
+function finish(){
+  const n=quiz.length,kind=score===n?"win":score>n/2?"mid":"lose";
+  const [e,title]={win:["🏆","BARAKALLA!"],mid:["👏","Yaxshi natija!"],lose:["😢","Qayta urinib ko‘ring"]}[kind];
+  document.getElementById("re").textContent=e;
+  document.getElementById("rt").textContent=title;
+  document.getElementById("rs").textContent=`${score} / ${n} to‘g‘ri`;
+  document.getElementById("r").hidden=false;
+  if(kind==="mid")synth(kind);else new Audio(kind+".mp3").play().catch(()=>synth(kind));
+}
 function sound(good){try{
   ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
   (good?[660,880]:[220,160]).forEach((f,i)=>{
@@ -48,15 +89,25 @@ function sound(good){try{
     g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);
     o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.15)});
 }catch(e){}}
-quiz.forEach(([text,opts,right],i)=>{
-  const box=el("div","",document.getElementById("q"));el("p",(i+1)+". "+text,box);
+function start(set,isOld){
+quiz=set;
+document.getElementById("menu").hidden=true;
+document.getElementById("main").hidden=false;
+document.getElementById("terms").hidden=!isOld;
+quiz.forEach((item,i)=>{
+  const [topic,text,opts,right]=item.length===4?item:["",...item];
+  const box=el("div","",document.getElementById("q"));if(topic)el("b",topic,box);el("p",(i+1)+". "+text,box);
   const btns=opts.map((o,j)=>{const b=el("button",o,box);b.onclick=()=>{
     if(box.dataset.done)return;box.dataset.done=1;done++;
     btns[right].className="ok";btns[right].textContent+=" (to‘g‘ri)";
     sound(j===right);if(j===right)score++;else b.className="no";
     const end=done<quiz.length?"":score===done?" Barakalla!":score>=3?" Yaxshi natija!":" Yana bir urinib ko‘ring!";
-    document.getElementById("s").textContent=`Natija: ${score} / ${done}.${end}`};return b});
+    document.getElementById("s").textContent=`Natija: ${score} / ${done}.${end}`;
+    if(done===quiz.length)setTimeout(finish,900)};return b});
 });
+}
+document.getElementById("m1").onclick=()=>start(homework,false);
+document.getElementById("m2").onclick=()=>start(oldQuiz,true);
 </script>
 </body>
 </html>
